@@ -184,6 +184,7 @@
 
   <script>
     const storageKey = 'carStoreAccounts';
+    const activityKey = 'carStoreActivity';
 
     function getAccounts() {
       try {
@@ -195,6 +196,17 @@
 
     function saveAccounts(accounts) {
       localStorage.setItem(storageKey, JSON.stringify(accounts));
+    }
+
+    function logActivity(email, action, detail) {
+      const history = JSON.parse(localStorage.getItem(activityKey) || '[]');
+      history.unshift({
+        email,
+        action,
+        detail,
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem(activityKey, JSON.stringify(history));
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -237,6 +249,7 @@
 
         accounts.push({ email, password });
         saveAccounts(accounts);
+        logActivity(email, 'Registered account', 'Created a new account');
 
         messageBox.textContent = 'Account created successfully! Redirecting to login...';
         messageBox.className = 'message success';

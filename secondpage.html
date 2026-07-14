@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Japanese Used Car Listing</title>
+    <style>
+      :root {
+        --bg: #f5f6f8;
+        --panel: #ffffff;
+        --text: #111111;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --accent: #f97316;
+        --accent-soft: #fff3e8;
+        --success: #16a34a;
+        --warning: #f59e0b;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: "Inter", "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 24px;
+      }
+
+      .page {
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+
+      .car-switcher {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+
+      .switch-btn {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        padding: 8px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .switch-btn.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .listing-shell {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 22px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 22px;
+        box-shadow: 0 18px 45px rgba(17, 17, 17, 0.06);
+      }
+
+      .gallery-card,
+      .detail-card {
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background: #fcfcfc;
+        padding: 18px;
+      }
+
+      .gallery-card {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .gallery-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .gallery-top .counter {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .gallery-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .icon-btn {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 1.1rem;
+      }
+
+      .hero-image-wrap {
+        position: relative;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        background: #f3f4f6;
+        min-height: 360px;
+      }
+
+      .hero-image {
+        width: 100%;
+        height: 100%;
+        min-height: 360px;
+        object-fit: cover;
+        display: block;
+      }
+
+      .gallery-nav {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px;
+        pointer-events: none;
+      }
+
+      .gallery-nav button {
+        pointer-events: auto;
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        border: none;
+        background: rgba(255,255,255,0.92);
+        color: #111;
+        font-size: 1.15rem;
+        cursor: pointer;
+      }
+
+      .thumbs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .thumb {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        background: #f9fafb;
+      }
+
+      .thumb.active {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.15);
+      }
+
+      .thumb img {
+        width: 100%;
+        height: 74px;
+        object-fit: cover;
+        display: block;
+      }
+
+      .detail-card {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 12px;
+      }
+
+      h1, h2, h3, p { margin: 0; }
+
+      .title-row h1 {
+        font-size: 1.85rem;
+        line-height: 1.2;
+        font-weight: 800;
+      }
+
+      .subline {
+        color: var(--muted);
+        font-size: 0.97rem;
+        margin-top: 6px;
+      }
+
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .badge.ok { background: #ecfdf3; color: var(--success); }
+      .badge.warn { background: #fff7ed; color: var(--warning); }
+      .badge.dark { background: #111; color: #fff; }
+
+      .price-box {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 14px;
+        background: linear-gradient(135deg, #fff7ed, #fff);
+      }
+
+      .price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .price {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--accent);
+      }
+
+      .discount {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .savings {
+        color: var(--success);
+        font-weight: 700;
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .currency-switcher {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+
+      .currency-btn {
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+        padding: 7px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .currency-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: rgba(249, 115, 22, 0.24);
+      }
+
+      .btn {
+        border: none;
+        border-radius: 999px;
+        padding: 11px 16px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        color: white;
+      }
+
+      .btn.secondary {
+        background: #111;
+        color: white;
+      }
+
+      .meta-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .parts-btn {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        padding: 9px 12px;
+        border-radius: 999px;
+        font-weight: 700;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      th, td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.95rem;
+      }
+
+      th {
+        background: #fafafa;
+        font-weight: 700;
+      }
+
+      .notes {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        color: var(--muted);
+        background: #fcfcfc;
+        font-size: 0.93rem;
+      }
+
+      .editor-panel {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        background: #fcfcfc;
+      }
+
+      .editor-panel h3 {
+        margin-bottom: 8px;
+      }
+
+      .editor-grid {
+        display: grid;
+        gap: 8px;
+      }
+
+      .editor-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .editor-row input {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: #fff;
+      }
+
+      .editor-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .feature {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-weight: 600;
+      }
+
+      .feature.highlight {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: rgba(249,115,22,0.24);
+      }
+
+      .feature.muted {
+        color: #9ca3af;
+        background: #f9fafb;
+      }
+
+      @media (max-width: 900px) {
+        .listing-shell {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        body { padding: 14px; }
+        .listing-shell { padding: 14px; }
+        .features-grid { grid-template-columns: 1fr; }
+        .thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .title-row { flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="car-switcher" id="carSwitcher"></div>
+      <div class="listing-shell">
+        <section class="gallery-card">
+          <div class="gallery-top">
+            <div class="counter" id="imageCounter">1 / 4</div>
+            <div class="gallery-actions">
+              <button class="icon-btn" id="shareBtn" title="Share">↗</button>
+              <button class="icon-btn" id="downloadBtn" title="Download">⬇</button>
+            </div>
+          </div>
+
+          <div class="hero-image-wrap">
+            <img class="hero-image" id="heroImage" src="" alt="Vehicle" />
+            <div class="gallery-nav">
+              <button id="prevBtn" aria-label="Previous image">←</button>
+              <button id="nextBtn" aria-label="Next image">→</button>
+            </div>
+          </div>
+
+          <div class="thumbs" id="thumbs"></div>
+        </section>
+
+        <section class="detail-card">
+          <div class="title-row">
+            <div>
+              <h1 id="vehicleTitle"></h1>
+              <p class="subline" id="vehicleModel"></p>
+            </div>
+            <div class="badge dark" id="stockNumber"></div>
+          </div>
+
+          <div class="badges" id="statusBadges"></div>
+
+          <div class="currency-switcher" id="currencySwitcher">
+            <button class="currency-btn active" data-currency="USD" type="button">USD</button>
+            <button class="currency-btn" data-currency="ZMW" type="button">ZMW</button>
+          </div>
+
+          <div class="price-box">
+            <div class="price-row">
+              <div>
+                <div class="discount" id="priceLabel"></div>
+                <div class="price" id="priceValue"></div>
+              </div>
+              <div class="savings" id="savingsText"></div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn primary">Get a Price Quote</button>
+            <button class="btn secondary">Buy Now</button>
+          </div>
+
+          <div class="meta-row">
+            <span id="inquiryCount"></span>
+            <button class="parts-btn">Find Parts</button>
+          </div>
+
+          <h3>Specifications</h3>
+          <table>
+            <tbody id="specTable"></tbody>
+          </table>
+
+          <div class="editor-panel">
+            <h3>Edit specifications</h3>
+            <div class="editor-grid" id="editorGrid"></div>
+            <div class="editor-actions">
+              <button class="btn secondary" type="button" id="resetSpecsBtn">Reset</button>
+              <button class="btn primary" type="button" id="saveSpecsBtn">Save changes</button>
+            </div>
+          </div>
+
+          <div class="notes">
+            <strong>Disclaimer:</strong> All listed vehicles are Japanese domestic market units and may vary slightly in condition, mileage, and appearance due to age and import standards.
+          </div>
+
+          <div class="features-grid" id="featureGrid"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const fallbackCars = [
+        {
+          id: 1,
+          make: 'Toyota',
+          name: 'Crown Athlete',
+          category: 'luxury',
+          price: 2490000,
+          image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80'
+        },
+        {
+          id: 2,
+          make: 'Honda',
+          name: 'Fit Hybrid',
+          category: 'hatchback',
+          price: 1640000,
+          image: 'https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=1200&q=80'
+        },
+        {
+          id: 3,
+          make: 'Nissan',
+          name: 'X-Trail',
+          category: 'suv',
+          price: 3220000,
+          image: 'https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?auto=format&fit=crop&w=1200&q=80'
+        }
+      ];
+
+      function getInventoryCars() {
+        try {
+          const storedInventory = JSON.parse(localStorage.getItem('elite-motors-inventory'));
+          if (Array.isArray(storedInventory) && storedInventory.length) {
+            return storedInventory;
+          }
+        } catch (error) {
+          console.warn('No inventory found, using fallback details.', error);
+        }
+        return fallbackCars;
+      }
+
+      function formatCurrency(value, currencyCode) {
+        if (currencyCode === 'ZMW') {
+          return new Intl.NumberFormat('en-ZM', {
+            style: 'currency',
+            currency: 'ZMW',
+            maximumFractionDigits: 0
+          }).format(value * 28);
+        }
+
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD',
+          maximumFractionDigits: 0
+        }).format(value / 280);
+      }
+
+      function buildCars() {
+        return getInventoryCars().map((car, index) => {
+          const basePrice = Number(car.price || 0);
+          const originalPrice = Math.round(basePrice * 1.08);
+          const savings = Math.round(basePrice * 0.08);
+          const category = car.category || 'premium';
+
+          return {
+            id: Number(car.id || index + 1),
+            name: car.name,
+            model: `${car.make || 'Japanese'} • ${category}`,
+            stock: `Stock # JPN-${String(car.id || index + 1).padStart(4, '0')}`,
+            price: basePrice,
+            originalPrice: originalPrice,
+            savingsValue: savings,
+            inquiries: `${420 + (index + 1) * 180} inquiries this week`,
+            badges: category === 'luxury' ? ['In Stock', 'Certified', 'Low Mileage'] : category === 'suv' ? ['4WD', 'Premium', 'Ready to Ship'] : ['Great Value', 'Imported', 'Popular'],
+            images: [car.image, car.image, car.image, car.image],
+            specs: [
+              ['Engine', category === 'luxury' ? '2.5L Hybrid' : category === 'suv' ? '2.0L Petrol' : '1.5L Hybrid'],
+              ['Transmission', 'CVT'],
+              ['Mileage', `${35000 + index * 6000} km`],
+              ['Color', 'Silver'],
+              ['Fuel', category === 'luxury' ? 'Hybrid / Petrol' : 'Petrol'],
+              ['Condition', 'Excellent']
+            ],
+            features: [
+              { label: `${car.make || 'Premium'} Performance`, highlight: true },
+              { label: 'Leather Interior', highlight: true },
+              { label: 'Rear Camera', highlight: false },
+              { label: 'Navigation', highlight: true },
+              { label: 'Air Conditioning', highlight: false },
+              { label: 'Keyless Entry', highlight: true }
+            ]
+          };
+        });
+      }
+
+      const cars = buildCars();
+      let activeCarIndex = 0;
+      let activeImageIndex = 0;
+      let selectedCurrency = 'USD';
+
+      const switcher = document.getElementById('carSwitcher');
+      const heroImage = document.getElementById('heroImage');
+      const thumbs = document.getElementById('thumbs');
+      const imageCounter = document.getElementById('imageCounter');
+      const vehicleTitle = document.getElementById('vehicleTitle');
+      const vehicleModel = document.getElementById('vehicleModel');
+      const stockNumber = document.getElementById('stockNumber');
+      const statusBadges = document.getElementById('statusBadges');
+      const priceLabel = document.getElementById('priceLabel');
+      const priceValue = document.getElementById('priceValue');
+      const savingsText = document.getElementById('savingsText');
+      const inquiryCount = document.getElementById('inquiryCount');
+      const specTable = document.getElementById('specTable');
+      const featureGrid = document.getElementById('featureGrid');
+      const editorGrid = document.getElementById('editorGrid');
+      const saveSpecsBtn = document.getElementById('saveSpecsBtn');
+      const resetSpecsBtn = document.getElementById('resetSpecsBtn');
+
+      function renderSwitcher() {
+        switcher.innerHTML = cars.map((car, index) => `
+          <button class="switch-btn ${index === activeCarIndex ? 'active' : ''}" data-index="${index}">${car.name}</button>
+        `).join('');
+      }
+
+      function renderEditor() {
+        const car = cars[activeCarIndex];
+        editorGrid.innerHTML = car.specs.map(([key, value], index) => `
+          <div class="editor-row">
+            <input data-index="${index}" data-field="key" value="${key}" />
+            <input data-index="${index}" data-field="value" value="${value}" />
+          </div>
+        `).join('');
+      }
+
+      function renderCar() {
+        const car = cars[activeCarIndex];
+        activeImageIndex = 0;
+        vehicleTitle.textContent = car.name;
+        vehicleModel.textContent = `${car.model} • ${car.stock}`;
+        stockNumber.textContent = car.stock;
+        priceLabel.textContent = `From ${formatCurrency(car.originalPrice, selectedCurrency)}`;
+        priceValue.textContent = formatCurrency(car.price, selectedCurrency);
+        savingsText.textContent = `Save ${formatCurrency(car.savingsValue, selectedCurrency)}`;
+        inquiryCount.textContent = car.inquiries;
+        statusBadges.innerHTML = car.badges.map((badge) => `<span class="badge ${badge === 'Certified' || badge === 'Low Mileage' ? 'ok' : badge === 'Premium' || badge === '4WD' ? 'warn' : 'dark'}">${badge}</span>`).join('');
+
+        heroImage.src = car.images[0];
+        heroImage.alt = car.name;
+        imageCounter.textContent = `1 / ${car.images.length}`;
+
+        thumbs.innerHTML = car.images.map((image, index) => `
+          <button class="thumb ${index === 0 ? 'active' : ''}" data-index="${index}" type="button">
+            <img src="${image}" alt="${car.name} view ${index + 1}" />
+          </button>
+        `).join('');
+
+        specTable.innerHTML = car.specs.map(([key, value]) => `<tr><th>${key}</th><td>${value}</td></tr>`).join('');
+        featureGrid.innerHTML = car.features.map((feature) => `<div class="feature ${feature.highlight ? 'highlight' : 'muted'}">${feature.label}</div>`).join('');
+        renderEditor();
+        renderSwitcher();
+      }
+
+      function updateImage(index) {
+        const car = cars[activeCarIndex];
+        activeImageIndex = (index + car.images.length) % car.images.length;
+        heroImage.src = car.images[activeImageIndex];
+        imageCounter.textContent = `${activeImageIndex + 1} / ${car.images.length}`;
+        Array.from(thumbs.children).forEach((thumb, thumbIndex) => {
+          thumb.classList.toggle('active', thumbIndex === activeImageIndex);
+        });
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const requestedCarId = Number(params.get('carId'));
+      const matchingIndex = cars.findIndex((car) => car.id === requestedCarId);
+      if (matchingIndex >= 0) {
+        activeCarIndex = matchingIndex;
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', () => {
+        updateImage(activeImageIndex - 1);
+      });
+
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        updateImage(activeImageIndex + 1);
+      });
+
+      thumbs.addEventListener('click', (event) => {
+        const button = event.target.closest('.thumb');
+        if (!button) return;
+        updateImage(Number(button.dataset.index));
+      });
+
+      switcher.addEventListener('click', (event) => {
+        const button = event.target.closest('.switch-btn');
+        if (!button) return;
+        activeCarIndex = Number(button.dataset.index);
+        renderCar();
+      });
+
+      editorGrid.addEventListener('input', (event) => {
+        const input = event.target;
+        if (!input.dataset.index) return;
+        const index = Number(input.dataset.index);
+        const field = input.dataset.field;
+        const car = cars[activeCarIndex];
+        car.specs[index][field === 'key' ? 0 : 1] = input.value;
+        specTable.innerHTML = car.specs.map(([key, value]) => `<tr><th>${key}</th><td>${value}</td></tr>`).join('');
+      });
+
+      saveSpecsBtn.addEventListener('click', () => {
+        const car = cars[activeCarIndex];
+        car.specs = car.specs.filter(([key, value]) => key.trim() || value.trim());
+        renderCar();
+        alert('Specifications updated successfully.');
+      });
+
+      resetSpecsBtn.addEventListener('click', () => {
+        const originalSpecs = [
+          ['Engine', '2.5L Hybrid'],
+          ['Transmission', 'CVT'],
+          ['Mileage', '42,800 km'],
+          ['Color', 'Silver'],
+          ['Fuel', 'Hybrid / Petrol'],
+          ['Condition', 'Excellent']
+        ];
+        cars[activeCarIndex].specs = originalSpecs;
+        renderCar();
+      });
+
+      document.getElementById('currencySwitcher').addEventListener('click', (event) => {
+        const button = event.target.closest('.currency-btn');
+        if (!button) return;
+
+        selectedCurrency = button.dataset.currency;
+        document.querySelectorAll('.currency-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.currency === selectedCurrency);
+        });
+        renderCar();
+      });
+
+      document.getElementById('shareBtn').addEventListener('click', async () => {
+        if (navigator.share) {
+          await navigator.share({ title: cars[activeCarIndex].name, text: 'Check out this Japanese used car listing.', url: window.location.href });
+        } else {
+          alert('Sharing is available in supported browsers.');
+        }
+      });
+
+      document.getElementById('downloadBtn').addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.href = heroImage.src;
+        link.download = `${cars[activeCarIndex].name}.jpg`;
+        link.click();
+      });
+
+      renderCar();
+    </script>
+  </body>
+</html>

@@ -770,6 +770,7 @@
       const accountLink = document.getElementById("accountLink");
       const logoutBtn = document.getElementById("logoutBtn");
       const currentUserKey = "carStoreCurrentUser";
+      const activityKey = "carStoreActivity";
       const menuToggle = document.getElementById("menuToggle");
       const menuPanel = document.getElementById("menuPanel");
       const currencyButtons = document.querySelectorAll(".currency-btn");
@@ -824,6 +825,17 @@
         localStorage.setItem("elite-motors-cart", JSON.stringify(cart));
       }
 
+      function logActivity(email, action, detail) {
+        const history = JSON.parse(localStorage.getItem(activityKey) || "[]");
+        history.unshift({
+          email,
+          action,
+          detail,
+          time: new Date().toLocaleString()
+        });
+        localStorage.setItem(activityKey, JSON.stringify(history));
+      }
+
       function loadInventory() {
         try {
           const storedInventory = JSON.parse(localStorage.getItem("elite-motors-inventory"));
@@ -874,7 +886,7 @@
         }
 
         carsGrid.innerHTML = sorted.map((car) => `
-          <article class="car-card">
+          <article class="car-card" data-id="${car.id}" tabindex="0">
             <img src="${car.image}" alt="${car.name}" />
             <div class="car-info">
               <h3>${car.name}</h3>
@@ -927,12 +939,20 @@
         }
 
         saveCart();
+        const currentUser = getCurrentUser();
+        if (currentUser && currentUser.email) {
+          logActivity(currentUser.email, "Added to cart", `${car.name} was added to cart`);
+        }
         renderCart();
       }
 
       function removeFromCart(id) {
         cart = cart.filter((item) => item.id !== Number(id));
         saveCart();
+        const currentUser = getCurrentUser();
+        if (currentUser && currentUser.email) {
+          logActivity(currentUser.email, "Removed from cart", "An item was removed from cart");
+        }
         renderCart();
       }
 
@@ -952,7 +972,15 @@
 
       carsGrid.addEventListener("click", (event) => {
         const button = event.target.closest(".add-btn");
-        if (button) addToCart(button.dataset.id);
+        if (button) {
+          addToCart(button.dataset.id);
+          return;
+        }
+
+        const card = event.target.closest(".car-card");
+        if (card) {
+          window.location.href = `secondpage.html?carId=${encodeURIComponent(card.dataset.id)}`;
+        }
       });
 
       cartItems.addEventListener("click", (event) => {

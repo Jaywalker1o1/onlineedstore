@@ -191,6 +191,7 @@
   <script>
     const storageKey = 'carStoreAccounts';
     const currentUserKey = 'carStoreCurrentUser';
+    const activityKey = 'carStoreActivity';
 
     function getAccounts() {
       try {
@@ -198,6 +199,17 @@
       } catch (error) {
         return [];
       }
+    }
+
+    function logActivity(email, action, detail) {
+      const history = JSON.parse(localStorage.getItem(activityKey) || '[]');
+      history.unshift({
+        email,
+        action,
+        detail,
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem(activityKey, JSON.stringify(history));
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -226,6 +238,7 @@
         }
 
         localStorage.setItem(currentUserKey, JSON.stringify({ email }));
+        logActivity(email, 'Logged in', 'Signed in to the store');
         messageBox.textContent = 'Login successful! Redirecting to the store...';
         messageBox.className = 'message success';
 

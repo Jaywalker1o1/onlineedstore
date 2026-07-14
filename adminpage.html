@@ -135,6 +135,28 @@
       .inventory-item strong { display: block; }
       .inventory-item span { color: var(--muted); font-size: 0.9rem; }
 
+      .spec-editor {
+        border: 1px solid var(--border);
+        border-radius: 0.9rem;
+        padding: 0.8rem;
+        background: rgba(255,255,255,0.04);
+      }
+
+      .spec-editor h3 {
+        margin-bottom: 0.6rem;
+      }
+
+      .spec-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .spec-row input {
+        width: 100%;
+      }
+
       .hidden { display: none; }
 
       @media (max-width: 800px) {
@@ -153,6 +175,7 @@
               <p>Sign in to add cars to the website inventory.</p>
             </div>
           </div>
+          <a class="btn secondary" href="storage.html">Open storage</a>
         </div>
         <div id="loginMessage" class="message"></div>
         <form id="loginForm">
@@ -173,7 +196,10 @@
               <p>Upload cars directly from this page.</p>
             </div>
           </div>
-          <button class="btn secondary" id="logoutBtn" type="button">Logout</button>
+          <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+            <a class="btn secondary" href="storage.html">Open storage</a>
+            <button class="btn secondary" id="logoutBtn" type="button">Logout</button>
+          </div>
         </div>
         <div id="adminMessage" class="message"></div>
         <div class="grid">
@@ -200,6 +226,11 @@
             <textarea id="description" placeholder="Short description of the car"></textarea>
             <label>Tags (comma separated)</label>
             <input id="tags" placeholder="4x4, Family, Reliable" />
+            <div class="spec-editor">
+              <h3>Specifications</h3>
+              <div id="specRows"></div>
+              <button class="btn secondary" type="button" id="addSpecBtn">Add specification</button>
+            </div>
             <button class="btn" type="submit">Upload car</button>
           </form>
 
@@ -215,6 +246,7 @@
       const adminStorageKey = "carStoreAdminAccount";
       const adminSessionKey = "carStoreAdminSession";
       const inventoryStorageKey = "elite-motors-inventory";
+      const activityKey = "carStoreActivity";
 
       const loginCard = document.getElementById("loginCard");
       const adminCard = document.getElementById("adminCard");
@@ -224,6 +256,8 @@
       const adminMessage = document.getElementById("adminMessage");
       const inventoryList = document.getElementById("inventoryList");
       const logoutBtn = document.getElementById("logoutBtn");
+      const specRows = document.getElementById("specRows");
+      const addSpecBtn = document.getElementById("addSpecBtn");
 
       function seedAdminAccount() {
         if (!localStorage.getItem(adminStorageKey)) {
@@ -247,6 +281,17 @@
         window.dispatchEvent(new Event("inventoryUpdated"));
       }
 
+      function logActivity(email, action, detail) {
+        const history = JSON.parse(localStorage.getItem(activityKey) || "[]");
+        history.unshift({
+          email,
+          action,
+          detail,
+          time: new Date().toLocaleString()
+        });
+        localStorage.setItem(activityKey, JSON.stringify(history));
+      }
+
       function fileToDataUrl(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -254,6 +299,27 @@
           reader.onerror = reject;
           reader.readAsDataURL(file);
         });
+      }
+
+      function renderSpecRows() {
+        specRows.innerHTML = [
+          { key: "Engine", value: "2.5L Hybrid" },
+          { key: "Transmission", value: "CVT" },
+          { key: "Mileage", value: "42,800 km" }
+        ].map((row, index) => `
+          <div class="spec-row">
+            <input data-spec-index="${index}" data-spec-field="key" value="${row.key}" placeholder="Spec name" />
+            <input data-spec-index="${index}" data-spec-field="value" value="${row.value}" placeholder="Spec value" />
+          </div>
+        `).join("");
+      }
+
+      function getSpecRows() {
+        return Array.from(specRows.querySelectorAll(".spec-row")).map((row) => {
+          const keyInput = row.querySelector("[data-spec-field='key']");
+          const valueInput = row.querySelector("[data-spec-field='value']");
+          return [keyInput.value.trim(), valueInput.value.trim()];
+        }).filter(([key, value]) => key || value);
       }
 
       function renderInventory() {
@@ -282,6 +348,7 @@
       function showAdminPanel() {
         loginCard.classList.add("hidden");
         adminCard.classList.remove("hidden");
+        renderSpecRows();
         renderInventory();
       }
 
@@ -324,7 +391,8 @@
           category: document.getElementById("category").value,
           image: imageData,
           description: document.getElementById("description").value.trim(),
-          tags: document.getElementById("tags").value.split(",").map((tag) => tag.trim()).filter(Boolean)
+          tags: document.getElementById("tags").value.split(",").map((tag) => tag.trim()).filter(Boolean),
+          specs: getSpecRows()
         };
 
         if (!newCar.make || !newCar.name || !newCar.price) {
@@ -335,10 +403,34 @@
 
         inventory.unshift(newCar);
         saveInventory(inventory);
+        logActivity("admin@elitemors.com", "Uploaded car", `${newCar.make} ${newCar.name} was added`);
         carForm.reset();
+        renderSpecRows();
         adminMessage.className = "message success";
         adminMessage.textContent = "Vehicle uploaded successfully.";
         renderInventory();
+      });
+
+      specRows.addEventListener("input", (event) => {
+        const target = event.target;
+        if (!target.matches("input[data-spec-field]")) return;
+        const row = target.closest(".spec-row");
+        if (!row) return;
+        const existingRows = Array.from(specRows.querySelectorAll(".spec-row"));
+        const lastRow = existingRows[existingRows.length - 1];
+        if (row === lastRow && (target.value.trim() || row.querySelector("[data-spec-field='value']").value.trim())) {
+          addSpecBtn.click();
+        }
+      });
+
+      addSpecBtn.addEventListener("click", () => {
+        const row = document.createElement("div");
+        row.className = "spec-row";
+        row.innerHTML = `
+          <input data-spec-field="key" placeholder="Spec name" />
+          <input data-spec-field="value" placeholder="Spec value" />
+        `;
+        specRows.appendChild(row);
       });
 
       inventoryList.addEventListener("click", (event) => {
@@ -348,6 +440,7 @@
         const id = Number(button.getAttribute("data-delete-id"));
         const updatedInventory = getInventory().filter((car) => car.id !== id);
         saveInventory(updatedInventory);
+        logActivity("admin@elitemors.com", "Removed car", `A car listing was removed`);
         renderInventory();
       });
 
