@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin | Elite Motors</title>
+    <style>
+      :root {
+        --bg: #020617;
+        --panel: #111827;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --accent-2: #818cf8;
+        --border: rgba(255,255,255,0.14);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Inter", "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #020617 0%, #111827 55%, #1e293b 100%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2rem 1rem 3rem;
+      }
+
+      .card {
+        background: rgba(17, 24, 39, 0.94);
+        border: 1px solid var(--border);
+        border-radius: 1.2rem;
+        padding: 1.25rem;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      }
+
+      h1, h2, h3, p { margin-top: 0; }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .back-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.08);
+        color: var(--text);
+        cursor: pointer;
+        text-decoration: none;
+        margin-right: 0.75rem;
+      }
+
+      .btn {
+        border: none;
+        border-radius: 999px;
+        padding: 0.7rem 1rem;
+        cursor: pointer;
+        font-weight: 700;
+        color: white;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      }
+
+      .btn.secondary {
+        background: rgba(255,255,255,0.08);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 1rem;
+      }
+
+      form {
+        display: grid;
+        gap: 0.8rem;
+      }
+
+      label {
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+
+      input, select, textarea {
+        width: 100%;
+        padding: 0.75rem 0.85rem;
+        border-radius: 0.8rem;
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.06);
+        color: var(--text);
+      }
+
+      textarea { min-height: 90px; resize: vertical; }
+
+      .message {
+        padding: 0.75rem 0.9rem;
+        border-radius: 0.8rem;
+        margin-bottom: 0.9rem;
+        display: none;
+      }
+
+      .message.success { display: block; background: rgba(34, 197, 94, 0.16); color: #bbf7d0; }
+      .message.error { display: block; background: rgba(248, 113, 113, 0.16); color: #fecaca; }
+
+      .inventory-list {
+        display: grid;
+        gap: 0.7rem;
+        margin-top: 0.8rem;
+      }
+
+      .inventory-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.75rem 0.9rem;
+        border: 1px solid var(--border);
+        border-radius: 0.9rem;
+        background: rgba(255,255,255,0.05);
+      }
+
+      .inventory-item strong { display: block; }
+      .inventory-item span { color: var(--muted); font-size: 0.9rem; }
+
+      .hidden { display: none; }
+
+      @media (max-width: 800px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card" id="loginCard">
+        <div class="topbar">
+          <div style="display: flex; align-items: center;">
+            <button class="back-btn" type="button" onclick="window.history.back()" aria-label="Go back">←</button>
+            <div>
+              <h1>Admin access</h1>
+              <p>Sign in to add cars to the website inventory.</p>
+            </div>
+          </div>
+        </div>
+        <div id="loginMessage" class="message"></div>
+        <form id="loginForm">
+          <label>Email</label>
+          <input id="adminEmail" type="email" placeholder="admin@elitemotors.com" required />
+          <label>Password</label>
+          <input id="adminPassword" type="password" placeholder="Enter admin password" required />
+          <button class="btn" type="submit">Login</button>
+        </form>
+      </div>
+
+      <div class="card hidden" id="adminCard">
+        <div class="topbar">
+          <div style="display: flex; align-items: center;">
+            <button class="back-btn" type="button" onclick="window.history.back()" aria-label="Go back">←</button>
+            <div>
+              <h2>Add new vehicle</h2>
+              <p>Upload cars directly from this page.</p>
+            </div>
+          </div>
+          <button class="btn secondary" id="logoutBtn" type="button">Logout</button>
+        </div>
+        <div id="adminMessage" class="message"></div>
+        <div class="grid">
+          <form id="carForm">
+            <label>Make</label>
+            <input id="make" placeholder="Toyota" required />
+            <label>Model</label>
+            <input id="name" placeholder="Land Cruiser Prado" required />
+            <label>Price (in ZMW)</label>
+            <input id="price" type="number" min="1" step="1" placeholder="78000" required />
+            <label>Category</label>
+            <select id="category">
+              <option value="suv">SUV</option>
+              <option value="sedan">Sedan</option>
+              <option value="luxury">Luxury</option>
+              <option value="sport">Sport</option>
+              <option value="pickup">Pickup</option>
+              <option value="crossover">Crossover</option>
+              <option value="hatchback">Hatchback</option>
+            </select>
+            <label>Vehicle image</label>
+            <input id="image" type="file" accept="image/*" />
+            <label>Description</label>
+            <textarea id="description" placeholder="Short description of the car"></textarea>
+            <label>Tags (comma separated)</label>
+            <input id="tags" placeholder="4x4, Family, Reliable" />
+            <button class="btn" type="submit">Upload car</button>
+          </form>
+
+          <div>
+            <h3>Current inventory</h3>
+            <div class="inventory-list" id="inventoryList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const adminStorageKey = "carStoreAdminAccount";
+      const adminSessionKey = "carStoreAdminSession";
+      const inventoryStorageKey = "elite-motors-inventory";
+
+      const loginCard = document.getElementById("loginCard");
+      const adminCard = document.getElementById("adminCard");
+      const loginForm = document.getElementById("loginForm");
+      const carForm = document.getElementById("carForm");
+      const loginMessage = document.getElementById("loginMessage");
+      const adminMessage = document.getElementById("adminMessage");
+      const inventoryList = document.getElementById("inventoryList");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      function seedAdminAccount() {
+        if (!localStorage.getItem(adminStorageKey)) {
+          localStorage.setItem(adminStorageKey, JSON.stringify({
+            email: "admin@elitemors.com",
+            password: "admin123"
+          }));
+        }
+      }
+
+      function getInventory() {
+        try {
+          return JSON.parse(localStorage.getItem(inventoryStorageKey)) || [];
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function saveInventory(items) {
+        localStorage.setItem(inventoryStorageKey, JSON.stringify(items));
+        window.dispatchEvent(new Event("inventoryUpdated"));
+      }
+
+      function fileToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderInventory() {
+        const inventory = getInventory();
+        if (!inventory.length) {
+          inventoryList.innerHTML = '<div class="inventory-item"><div><strong>No cars yet</strong><span>Add your first listing from the form.</span></div></div>';
+          return;
+        }
+
+        inventoryList.innerHTML = inventory.map((car) => `
+          <div class="inventory-item">
+            <div>
+              <strong>${car.make} ${car.name}</strong>
+              <span>${car.description || "No description yet"}</span>
+            </div>
+            <button class="btn secondary" type="button" data-delete-id="${car.id}">Remove</button>
+          </div>
+        `).join("");
+      }
+
+      function showLogin() {
+        loginCard.classList.remove("hidden");
+        adminCard.classList.add("hidden");
+      }
+
+      function showAdminPanel() {
+        loginCard.classList.add("hidden");
+        adminCard.classList.remove("hidden");
+        renderInventory();
+      }
+
+      seedAdminAccount();
+
+      if (localStorage.getItem(adminSessionKey)) {
+        showAdminPanel();
+      } else {
+        showLogin();
+      }
+
+      loginForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+        const password = document.getElementById("adminPassword").value;
+        const storedAdmin = JSON.parse(localStorage.getItem(adminStorageKey));
+
+        if (email === storedAdmin.email && password === storedAdmin.password) {
+          localStorage.setItem(adminSessionKey, "active");
+          loginMessage.className = "message success";
+          loginMessage.textContent = "Login successful.";
+          showAdminPanel();
+        } else {
+          loginMessage.className = "message error";
+          loginMessage.textContent = "Incorrect admin credentials.";
+        }
+      });
+
+      carForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const inventory = getInventory();
+        const imageFile = document.getElementById("image").files[0];
+        const imageData = imageFile ? await fileToDataUrl(imageFile) : "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=80";
+        const newCar = {
+          id: Date.now(),
+          make: document.getElementById("make").value.trim(),
+          name: document.getElementById("name").value.trim(),
+          price: Number(document.getElementById("price").value),
+          category: document.getElementById("category").value,
+          image: imageData,
+          description: document.getElementById("description").value.trim(),
+          tags: document.getElementById("tags").value.split(",").map((tag) => tag.trim()).filter(Boolean)
+        };
+
+        if (!newCar.make || !newCar.name || !newCar.price) {
+          adminMessage.className = "message error";
+          adminMessage.textContent = "Please fill in the make, model, and price.";
+          return;
+        }
+
+        inventory.unshift(newCar);
+        saveInventory(inventory);
+        carForm.reset();
+        adminMessage.className = "message success";
+        adminMessage.textContent = "Vehicle uploaded successfully.";
+        renderInventory();
+      });
+
+      inventoryList.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-delete-id]");
+        if (!button) return;
+
+        const id = Number(button.getAttribute("data-delete-id"));
+        const updatedInventory = getInventory().filter((car) => car.id !== id);
+        saveInventory(updatedInventory);
+        renderInventory();
+      });
+
+      logoutBtn.addEventListener("click", () => {
+        localStorage.removeItem(adminSessionKey);
+        showLogin();
+      });
+    </script>
+  </body>
+</html>

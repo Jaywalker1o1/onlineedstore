@@ -133,6 +133,28 @@
     .signup-link a:hover {
       color: #764ba2;
     }
+
+    .message {
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border-radius: 5px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .message.success {
+      display: block;
+      background: #e8f8ee;
+      color: #1f7a3b;
+      border: 1px solid #b8e6c5;
+    }
+
+    .message.error {
+      display: block;
+      background: #fdeaea;
+      color: #b42318;
+      border: 1px solid #f4c7c7;
+    }
   </style>
 </head>
 <body class="body">
@@ -140,8 +162,7 @@
     <h1>Create Account</h1>
     <p>Create a new account</p>
     
-    <form>
-      
+    <form id="registerForm">
       <div class="form-group">
         <label for="email">Email Address</label>
         <input type="email" id="email" placeholder="Enter your email" required>
@@ -151,13 +172,81 @@
         <label for="password">New Password</label>
         <input type="password" id="password" placeholder="Enter your password" required>
       </div>
-            <div class="form-group">
+      <div class="form-group">
         <label for="confirm-password">Confirm Password</label>
         <input type="password" id="confirm-password" placeholder="Confirm your password" required>
       </div>
-      <button type="submit" class="login-btn">Create Account</button>
 
+      <div id="message" class="message"></div>
+      <button type="submit" class="login-btn">Create Account</button>
     </form>
   </div>
+
+  <script>
+    const storageKey = 'carStoreAccounts';
+
+    function getAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey)) || [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem(storageKey, JSON.stringify(accounts));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('registerForm');
+      const messageBox = document.getElementById('message');
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const email = document.getElementById('email').value.trim().toLowerCase();
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirm-password').value;
+
+        if (!email || !password || !confirmPassword) {
+          messageBox.textContent = 'Please complete all fields.';
+          messageBox.className = 'message error';
+          return;
+        }
+
+        if (password.length < 6) {
+          messageBox.textContent = 'Password must be at least 6 characters long.';
+          messageBox.className = 'message error';
+          return;
+        }
+
+        if (password !== confirmPassword) {
+          messageBox.textContent = 'Passwords do not match.';
+          messageBox.className = 'message error';
+          return;
+        }
+
+        const accounts = getAccounts();
+        const alreadyExists = accounts.some((account) => account.email === email);
+
+        if (alreadyExists) {
+          messageBox.textContent = 'An account with this email already exists.';
+          messageBox.className = 'message error';
+          return;
+        }
+
+        accounts.push({ email, password });
+        saveAccounts(accounts);
+
+        messageBox.textContent = 'Account created successfully! Redirecting to login...';
+        messageBox.className = 'message success';
+        form.reset();
+
+        setTimeout(() => {
+          window.location.href = 'loginpage.html';
+        }, 1000);
+      });
+    });
+  </script>
 </body>
 </html>

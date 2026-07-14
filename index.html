@@ -66,6 +66,79 @@
         text-transform: uppercase;
       }
       .brand span { color: var(--accent); }
+      .brand-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        position: relative;
+      }
+      .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.06);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .menu-panel {
+        position: absolute;
+        top: calc(100% + 0.7rem);
+        left: 0;
+        min-width: 280px;
+        padding: 0.9rem;
+        border-radius: 1rem;
+        background: rgba(2, 6, 23, 0.98);
+        border: 1px solid var(--border);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        display: none;
+        z-index: 120;
+      }
+      .menu-panel.open {
+        display: block;
+      }
+      .menu-panel h4 {
+        margin: 0 0 0.4rem;
+        font-size: 0.95rem;
+      }
+      .menu-panel p {
+        margin: 0 0 0.7rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .currency-group,
+      .make-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .currency-btn,
+      .make-item {
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.06);
+        color: var(--text);
+        border-radius: 0.7rem;
+        padding: 0.6rem 0.7rem;
+        text-align: left;
+        cursor: pointer;
+      }
+      .currency-btn.active,
+      .make-item:hover {
+        border-color: rgba(56, 189, 248, 0.45);
+        background: rgba(56, 189, 248, 0.14);
+      }
+      .search-input {
+        width: 100%;
+        padding: 0.6rem 0.7rem;
+        border-radius: 0.7rem;
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.06);
+        color: var(--text);
+        margin-bottom: 0.6rem;
+      }
       .nav-actions {
         display: flex;
         gap: 0.75rem;
@@ -82,6 +155,86 @@
       .pill-btn.primary {
         background: linear-gradient(90deg, var(--accent), var(--accent-2));
         border: none;
+      }
+
+      .account-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.65rem 0.95rem;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid var(--border);
+        color: var(--text);
+        cursor: pointer;
+      }
+
+      .account-btn.logged-in {
+        border-color: rgba(56, 189, 248, 0.45);
+        background: rgba(56, 189, 248, 0.12);
+      }
+
+      .account-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        font-size: 0.95rem;
+      }
+
+      .account-menu {
+        position: absolute;
+        top: calc(100% + 0.6rem);
+        right: 0;
+        min-width: 220px;
+        padding: 0.8rem;
+        border-radius: 1rem;
+        background: rgba(2, 6, 23, 0.98);
+        border: 1px solid var(--border);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        display: none;
+        z-index: 100;
+      }
+
+      .account-menu.open {
+        display: block;
+      }
+
+      .account-menu strong {
+        display: block;
+        margin-bottom: 0.2rem;
+      }
+
+      .account-menu .menu-text {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-bottom: 0.7rem;
+      }
+
+      .account-menu a,
+      .account-menu button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+        border-radius: 0.7rem;
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.06);
+        color: var(--text);
+        cursor: pointer;
+        margin-top: 0.35rem;
+        text-decoration: none;
+      }
+
+      .account-menu .logout-btn {
+        background: rgba(248, 113, 113, 0.14);
+        border-color: rgba(248, 113, 113, 0.25);
+        color: #fecaca;
       }
 
       .hero {
@@ -316,17 +469,44 @@
       @media (max-width: 640px) {
         .cars-grid { grid-template-columns: 1fr; }
         .stats { grid-template-columns: 1fr; }
-        .nav-actions .pill-btn:not(.primary) { display: none; }
+        .nav-actions .pill-btn:not(.primary):not(.account-btn) { display: none; }
       }
     </style>
   </head>
   <body>
     <header>
       <div class="container nav">
-        <a href="#" class="brand">Elite<span>Motors</span></a>
+        <div class="brand-wrap">
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu">☰</button>
+          <div class="menu-panel" id="menuPanel">
+            <h4>Currency</h4>
+            <p>Choose your preferred display currency.</p>
+            <div class="currency-group">
+              <button class="currency-btn active" data-currency="ZMW" type="button">ZMW - Zambian Kwacha</button>
+              <button class="currency-btn" data-currency="USD" type="button">USD - US Dollar</button>
+            </div>
+            <h4 style="margin-top: 0.9rem;">Search car makes</h4>
+            <p>Popular makes found around Zambia.</p>
+            <input class="search-input" id="makeSearch" type="text" placeholder="Search makes" />
+            <div class="make-list" id="makeList"></div>
+          </div>
+          <a href="#" class="brand">Elite<span>Motors</span></a>
+        </div>
         <div class="nav-actions">
           <a class="pill-btn" href="#inventory">Inventory</a>
-          <a class="pill-btn" href="loginpage.html">Login</a>
+          <a class="pill-btn" href="adminpage.html">Admin</a>
+          <div class="account-menu-wrap">
+            <button class="account-btn" id="accountButton" type="button">
+              <span class="account-icon">👤</span>
+              <span class="account-name">Account</span>
+            </button>
+            <div class="account-menu" id="accountMenu">
+              <strong id="accountLabel">Account</strong>
+              <div class="menu-text" id="accountEmail">Sign in to continue</div>
+              <a id="accountLink" href="loginpage.html">Login</a>
+              <button class="logout-btn" id="logoutBtn" type="button">Logout</button>
+            </div>
+          </div>
           <button class="pill-btn primary" id="cartToggle">Cart <span id="cartCount">0</span></button>
         </div>
       </div>
@@ -379,7 +559,7 @@
           </div>
 
           <div class="toolbar">
-            <input class="search-box" id="searchInput" type="text" placeholder="Search cars by name or tag" />
+            <input class="search-box" id="searchInput" type="text" placeholder="Search cars by make, name, or tag" />
             <div class="filters" id="sortFilters">
               <button class="filter-pill active" data-sort="featured">New arrival</button>
               <button class="filter-pill" data-sort="price-asc">Price low to high</button>
@@ -398,10 +578,6 @@
               <span>Total</span>
               <span id="cartTotal">$0</span>
             </div>
-          </div>
-
-          <div class="note">
-            Add new cars by editing the <strong>carsData</strong> array in the script below. Replace the image URL, price, title, description, and tags to match your inventory.
           </div>
         </div>
       </section>
@@ -425,10 +601,11 @@
     <script>
       document.getElementById("year").textContent = new Date().getFullYear();
 
-      const carsData = [
+      const defaultCarsData = [
         {
           id: 1,
-          name: "Mercedes-Benz S-Class",
+          make: "Mercedes-Benz",
+          name: "S-Class",
           price: 84900,
           image: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=80",
           category: "luxury",
@@ -437,7 +614,8 @@
         },
         {
           id: 2,
-          name: "Audi RS 7",
+          make: "Audi",
+          name: "RS 7",
           price: 92500,
           image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80",
           category: "sport",
@@ -446,47 +624,90 @@
         },
         {
           id: 3,
-          name: "BMW X7",
+          make: "BMW",
+          name: "X7",
           price: 99200,
           image: "https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=900&q=80",
           category: "suv",
           description: "Luxury SUV space with an elegant cabin and commanding road presence.",
           tags: ["Luxury", "7 Seats", "Executive"]
-        }
-        ,
+        },
         {
           id: 4,
-          name: "Mercedes-Benz S-Class",
-          price: 84900,
-          image: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=80",
-          category: "luxury",
-          description: "Executive comfort with advanced safety and premium finishes.",
-          tags: ["AWD", "Leather", "Hybrid"]
+          make: "Toyota",
+          name: "Land Cruiser Prado",
+          price: 78000,
+          image: "https://images.unsplash.com/photo-1519642578656-4f4f8f2f3d8f?auto=format&fit=crop&w=900&q=80",
+          category: "suv",
+          description: "Reliable off-road SUV with strong resale value and spacious comfort.",
+          tags: ["4x4", "Family", "Reliable"]
         },
         {
           id: 5,
-          name: "Audi RS 7",
-          price: 92500,
-          image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80",
-          category: "sport",
-          description: "A bold sport sedan with powerful performance and refined styling.",
-          tags: ["Quattro", "V8", "Premium"]
+          make: "Honda",
+          name: "Civic RS",
+          price: 52000,
+          image: "https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=900&q=80",
+          category: "sedan",
+          description: "Efficient and stylish compact sedan with great fuel economy.",
+          tags: ["Compact", "Economy", "City"]
         },
         {
           id: 6,
-          name: "BMW X7",
-          price: 99200,
-          image: "https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=900&q=80",
+          make: "Nissan",
+          name: "X-Trail",
+          price: 64000,
+          image: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=900&q=80",
           category: "suv",
-          description: "Luxury SUV space with an elegant cabin and commanding road presence.",
-          tags: ["Luxury", "7 Seats", "Executive"]
-
+          description: "Practical crossover with modern tech and comfortable seating.",
+          tags: ["Crossover", "Family", "SUV"]
+        },
+        {
+          id: 7,
+          make: "Ford",
+          name: "Ranger Wildtrak",
+          price: 71000,
+          image: "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=900&q=80",
+          category: "pickup",
+          description: "Tough pickup built for work, travel, and weekend adventures.",
+          tags: ["Pickup", "Adventure", "Utility"]
+        },
+        {
+          id: 8,
+          make: "Mazda",
+          name: "CX-5",
+          price: 59000,
+          image: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=80",
+          category: "crossover",
+          description: "Refined crossover with premium cabin feel and sharp handling.",
+          tags: ["Compact SUV", "Premium", "Comfort"]
+        },
+        {
+          id: 9,
+          make: "BMW",
+          name: "X5",
+          price: 108000,
+          image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80",
+          category: "suv",
+          description: "Luxury SUV with powerful performance and a commanding presence.",
+          tags: ["Luxury", "Executive", "AWD"]
+        },
+        {
+          id: 10,
+          make: "Volkswagen",
+          name: "Golf GTI",
+          price: 61000,
+          image: "https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=900&q=80",
+          category: "hatchback",
+          description: "Sporty hatchback with sharp design and excellent everyday usability.",
+          tags: ["Sport", "Compact", "Manual"]
         }
       ];
 
       let activeSort = "featured";
       let searchTerm = "";
       let cart = JSON.parse(localStorage.getItem("elite-motors-cart")) || [];
+      let carsData = [];
 
       const carsGrid = document.getElementById("carsGrid");
       const searchInput = document.getElementById("searchInput");
@@ -494,23 +715,97 @@
       const cartTotal = document.getElementById("cartTotal");
       const cartCount = document.getElementById("cartCount");
       const sortButtons = document.querySelectorAll("#sortFilters .filter-pill");
+      const accountButton = document.getElementById("accountButton");
+      const accountMenu = document.getElementById("accountMenu");
+      const accountLabel = document.getElementById("accountLabel");
+      const accountEmail = document.getElementById("accountEmail");
+      const accountLink = document.getElementById("accountLink");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const currentUserKey = "carStoreCurrentUser";
+      const menuToggle = document.getElementById("menuToggle");
+      const menuPanel = document.getElementById("menuPanel");
+      const currencyButtons = document.querySelectorAll(".currency-btn");
+      const makeSearch = document.getElementById("makeSearch");
+      const makeList = document.getElementById("makeList");
+      const carMakes = ["Toyota", "Honda", "Nissan", "Mazda", "Ford", "BMW", "Mercedes", "Audi", "VW", "Jeep", "Land Rover", "Subaru", "Mitsubishi", "Isuzu", "Suzuki"];
+      let currency = localStorage.getItem("elite-motors-currency") || "ZMW";
+      const exchangeRate = 28; // 1 USD ≈ 28 ZMW
+
+      function convertAmount(value) {
+        return currency === "USD" ? value / exchangeRate : value * exchangeRate;
+      }
 
       function formatCurrency(value) {
-        return new Intl.NumberFormat("en-ZM", {
+        const currencyCode = currency === "USD" ? "USD" : "ZMW";
+        const convertedValue = convertAmount(value);
+        return new Intl.NumberFormat(currencyCode === "USD" ? "en-US" : "en-ZM", {
           style: "currency",
-          currency: "ZMW",
-          maximumFractionDigits: 0
-        }).format(value);
+          currency: currencyCode,
+          maximumFractionDigits: currencyCode === "USD" ? 0 : 0
+        }).format(convertedValue);
+      }
+
+      function getCurrentUser() {
+        try {
+          return JSON.parse(localStorage.getItem(currentUserKey));
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function updateAccountUI() {
+        const currentUser = getCurrentUser();
+        if (currentUser && currentUser.email) {
+          accountButton.querySelector(".account-name").textContent = currentUser.email.split("@")[0];
+          accountLabel.textContent = "Logged in";
+          accountEmail.textContent = currentUser.email;
+          accountLink.style.display = "none";
+          logoutBtn.style.display = "inline-flex";
+          accountButton.classList.add("logged-in");
+        } else {
+          accountButton.querySelector(".account-name").textContent = "Account";
+          accountLabel.textContent = "Account";
+          accountEmail.textContent = "Sign in to continue";
+          accountLink.style.display = "inline-flex";
+          logoutBtn.style.display = "none";
+          accountButton.classList.remove("logged-in");
+        }
       }
 
       function saveCart() {
         localStorage.setItem("elite-motors-cart", JSON.stringify(cart));
       }
 
+      function loadInventory() {
+        try {
+          const storedInventory = JSON.parse(localStorage.getItem("elite-motors-inventory"));
+          carsData = Array.isArray(storedInventory) && storedInventory.length ? storedInventory : defaultCarsData;
+        } catch (error) {
+          carsData = defaultCarsData;
+        }
+        renderCars();
+      }
+
+      function renderMakes() {
+        const term = makeSearch.value.trim().toLowerCase();
+        const filtered = carMakes.filter((make) => make.toLowerCase().includes(term));
+
+        makeList.innerHTML = filtered.map((make) => `<button class="make-item" type="button">${make}</button>`).join("");
+      }
+
+      function updateCurrencyUI() {
+        currencyButtons.forEach((button) => {
+          button.classList.toggle("active", button.dataset.currency === currency);
+        });
+        renderCart();
+        renderCars();
+      }
+
       function renderCars() {
         const filtered = carsData.filter((car) => {
           const searchValue = searchTerm.toLowerCase();
           const matchesSearch =
+            car.make.toLowerCase().includes(searchValue) ||
             car.name.toLowerCase().includes(searchValue) ||
             car.description.toLowerCase().includes(searchValue) ||
             car.tags.some((tag) => tag.toLowerCase().includes(searchValue));
@@ -617,11 +912,65 @@
         if (button) removeFromCart(button.dataset.removeId);
       });
 
+      menuToggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        menuPanel.classList.toggle("open");
+      });
+
+      currencyButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          currency = button.dataset.currency;
+          localStorage.setItem("elite-motors-currency", currency);
+          updateCurrencyUI();
+        });
+      });
+
+      makeList.addEventListener("click", (event) => {
+        const button = event.target.closest(".make-item");
+        if (!button) return;
+
+        const makeName = button.textContent.trim();
+        searchInput.value = makeName;
+        searchTerm = makeName.toLowerCase();
+        renderCars();
+        menuPanel.classList.remove("open");
+      });
+
+      makeSearch.addEventListener("input", renderMakes);
+
+      document.addEventListener("click", (event) => {
+        if (!menuPanel.contains(event.target) && event.target !== menuToggle) {
+          menuPanel.classList.remove("open");
+        }
+      });
+
+      accountButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        accountMenu.classList.toggle("open");
+      });
+
+      logoutBtn.addEventListener("click", () => {
+        localStorage.removeItem(currentUserKey);
+        updateAccountUI();
+        accountMenu.classList.remove("open");
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!accountButton.contains(event.target) && !accountMenu.contains(event.target)) {
+          accountMenu.classList.remove("open");
+        }
+      });
+
+      window.addEventListener("inventoryUpdated", loadInventory);
+
       document.getElementById("cartToggle").addEventListener("click", () => {
         document.getElementById("inventory").scrollIntoView({ behavior: "smooth" });
       });
 
-      renderCars();
+      updateCurrencyUI();
+      updateAccountUI();
+      renderMakes();
+      loadInventory();
       renderCart();
     </script>
   </body>
