@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Elite Motors | Online Car Store</title>
+    <meta
+      name="description"
+      content="A professional online car store template with editable car listings, prices, images, and add-to-cart functionality."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #050816;
+        --panel: #0f172a;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --accent-2: #818cf8;
+        --gold: #fbbf24;
+        --border: rgba(255, 255, 255, 0.14);
+        --success: #22c55e;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, #020617 0%, #0f172a 45%, #111827 100%);
+        color: var(--text);
+        line-height: 1.6;
+      }
+      a { color: inherit; text-decoration: none; }
+      img { display: block; max-width: 100%; }
+      button, input, select { font: inherit; }
+
+      .container {
+        width: min(1180px, calc(100% - 2rem));
+        margin: 0 auto;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(2, 6, 23, 0.8);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border);
+      }
+      .nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+      }
+      .brand {
+        font-size: 1.1rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .brand span { color: var(--accent); }
+      .nav-actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      .pill-btn {
+        padding: 0.65rem 1rem;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid var(--border);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .pill-btn.primary {
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        border: none;
+      }
+
+      .hero {
+        padding: 4.5rem 0 3rem;
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 2rem;
+        align-items: center;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.45rem 0.8rem;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 999px;
+        color: var(--accent);
+        font-size: 0.92rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+      }
+      h1 {
+        font-size: clamp(2.2rem, 4vw, 3.5rem);
+        line-height: 1.05;
+        margin: 0 0 1rem;
+      }
+      .hero p {
+        color: var(--muted);
+        font-size: 1rem;
+        margin: 0 0 1.4rem;
+        max-width: 640px;
+      }
+      .hero-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.4rem;
+      }
+      .btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        padding: 0.9rem 1.15rem;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 700;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .btn:hover { transform: translateY(-2px); }
+      .btn-primary {
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        color: white;
+        box-shadow: 0 12px 28px rgba(56,189,248,0.25);
+      }
+      .btn-secondary {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.85rem;
+      }
+      .stat {
+        padding: 1rem;
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        background: rgba(255,255,255,0.04);
+      }
+      .stat strong { display: block; font-size: 1.15rem; margin-bottom: 0.2rem; }
+      .stat span { color: var(--muted); font-size: 0.9rem; }
+
+      .hero-card {
+        border: 1px solid var(--border);
+        border-radius: 1.5rem;
+        overflow: hidden;
+        background: linear-gradient(140deg, rgba(15,23,42,0.95), rgba(30,41,59,0.9));
+        box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      }
+      .hero-card img {
+        width: 100%;
+        height: 340px;
+        object-fit: cover;
+      }
+      .hero-card-body { padding: 1.15rem 1.2rem 1.3rem; }
+      .hero-card-body h3 { margin: 0 0 0.35rem; }
+      .hero-card-body p { margin: 0; color: var(--muted); }
+
+      .section { padding: 2rem 0 3rem; }
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+      .section-title h2 { margin: 0; font-size: 1.35rem; }
+      .section-title a { color: var(--accent); font-weight: 600; }
+
+      .toolbar {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .search-box {
+        flex: 1;
+        min-width: 220px;
+        padding: 0.8rem 0.95rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.06);
+        color: var(--text);
+      }
+      .filters {
+        display: flex;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+      }
+      .filter-pill {
+        padding: 0.55rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        background: rgba(255,255,255,0.05);
+        cursor: pointer;
+      }
+      .filter-pill.active {
+        background: rgba(56,189,248,0.16);
+        color: var(--text);
+        border-color: rgba(56,189,248,0.35);
+      }
+
+      .cars-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.1rem;
+      }
+      .car-card {
+        border: 1px solid var(--border);
+        border-radius: 1.2rem;
+        background: rgba(15,23,42,0.92);
+        overflow: hidden;
+      }
+      .car-card img {
+        height: 220px;
+        width: 100%;
+        object-fit: cover;
+      }
+      .car-info { padding: 1rem; }
+      .car-info h3 { margin: 0 0 0.35rem; }
+      .car-info p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+      .price-row {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.7rem;
+        margin-top: 0.8rem;
+      }
+      .price { color: var(--gold); font-weight: 700; font-size: 1.05rem; }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin: 0.7rem 0 0.8rem;
+      }
+      .chips span {
+        padding: 0.35rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        background: rgba(255,255,255,0.07);
+        color: var(--muted);
+      }
+      .add-btn {
+        width: 100%;
+        border: none;
+        padding: 0.8rem 0.95rem;
+        border-radius: 0.95rem;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        color: white;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .cart-panel {
+        margin-top: 1rem;
+        border: 1px solid var(--border);
+        border-radius: 1.2rem;
+        background: rgba(255,255,255,0.04);
+        padding: 1rem;
+      }
+      .cart-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.7rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .cart-item:last-child { border-bottom: none; }
+      .cart-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 0.8rem;
+        font-weight: 700;
+      }
+      .cart-empty { color: var(--muted); padding: 0.5rem 0; }
+
+      .note {
+        margin-top: 1rem;
+        color: var(--muted);
+        font-size: 0.95rem;
+        padding: 0.9rem 1rem;
+        border: 1px dashed var(--border);
+        border-radius: 1rem;
+      }
+
+      footer {
+        padding: 2rem 0 3rem;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      @media (max-width: 900px) {
+        .hero-grid { grid-template-columns: 1fr; }
+        .cars-grid { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 640px) {
+        .cars-grid { grid-template-columns: 1fr; }
+        .stats { grid-template-columns: 1fr; }
+        .nav-actions .pill-btn:not(.primary) { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container nav">
+        <a href="#" class="brand">Elite<span>Motors</span></a>
+        <div class="nav-actions">
+          <a class="pill-btn" href="#inventory">Inventory</a>
+          <a class="pill-btn" href="loginpage.html">Login</a>
+          <button class="pill-btn primary" id="cartToggle">Cart <span id="cartCount">0</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow">● Good Quality Vehicles • Best Prices</div>
+            <h1>Find Your Dream Car at an Affordable and Fair Price.</h1>
+            <p>
+              where we meet your automotive needs with a wide selection of vehicles, competitive pricing, and exceptional customer service. Explore our inventory and drive away in your perfect car today.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#inventory">View Inventory</a>
+              <a class="btn btn-secondary" href="#contact">Contact Dealer</a>
+            </div>
+            <div class="stats">
+              <div class="stat">
+                <strong>120+</strong>
+                <span>Live listings</span>
+              </div>
+              <div class="stat">
+                <strong>4.9/5</strong>
+                <span>Client rating</span>
+              </div>
+              <div class="stat">
+                <strong>24/7</strong>
+                <span>Support</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=80" alt="Luxury car" />
+            <div class="hero-card-body">
+              <h3>Featured: 2024 Porsche Taycan</h3>
+              <p>Electric power, beautiful design, and premium comfort.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="inventory">
+        <div class="container">
+          <div class="section-title">
+            <h2>Featured vehicles</h2>
+            <a href="#contact">Request a quote</a>
+          </div>
+
+          <div class="toolbar">
+            <input class="search-box" id="searchInput" type="text" placeholder="Search cars by name or tag" />
+            <div class="filters" id="sortFilters">
+              <button class="filter-pill active" data-sort="featured">New arrival</button>
+              <button class="filter-pill" data-sort="price-asc">Price low to high</button>
+              <button class="filter-pill" data-sort="price-desc">Price high to low</button>
+              <button class="filter-pill" data-sort="discount-desc">Discount high to low</button>
+              <button class="filter-pill" data-sort="recently-discounted">Recently discounted</button>
+            </div>
+          </div>
+
+          <div class="cars-grid" id="carsGrid"></div>
+
+          <div class="cart-panel">
+            <h3 style="margin-top: 0;">Shopping cart</h3>
+            <div id="cartItems" class="cart-empty">Your cart is empty.</div>
+            <div class="cart-total">
+              <span>Total</span>
+              <span id="cartTotal">$0</span>
+            </div>
+          </div>
+
+          <div class="note">
+            Add new cars by editing the <strong>carsData</strong> array in the script below. Replace the image URL, price, title, description, and tags to match your inventory.
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="contact">
+        <div class="container">
+          <div class="section-title">
+            <h2>Get in touch</h2>
+          </div>
+          <div class="note">
+            Call: (555) 014-7890 • Email: sales@elitemotors.com • Visit: 123 Grand Avenue, New York
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">© <span id="year"></span> Elite Motors. Built for modern online vehicle sales.</div>
+    </footer>
+
+    <script>
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      const carsData = [
+        {
+          id: 1,
+          name: "Mercedes-Benz S-Class",
+          price: 84900,
+          image: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=80",
+          category: "luxury",
+          description: "Executive comfort with advanced safety and premium finishes.",
+          tags: ["AWD", "Leather", "Hybrid"]
+        },
+        {
+          id: 2,
+          name: "Audi RS 7",
+          price: 92500,
+          image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80",
+          category: "sport",
+          description: "A bold sport sedan with powerful performance and refined styling.",
+          tags: ["Quattro", "V8", "Premium"]
+        },
+        {
+          id: 3,
+          name: "BMW X7",
+          price: 99200,
+          image: "https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=900&q=80",
+          category: "suv",
+          description: "Luxury SUV space with an elegant cabin and commanding road presence.",
+          tags: ["Luxury", "7 Seats", "Executive"]
+        }
+        ,
+        {
+          id: 4,
+          name: "Mercedes-Benz S-Class",
+          price: 84900,
+          image: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=80",
+          category: "luxury",
+          description: "Executive comfort with advanced safety and premium finishes.",
+          tags: ["AWD", "Leather", "Hybrid"]
+        },
+        {
+          id: 5,
+          name: "Audi RS 7",
+          price: 92500,
+          image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80",
+          category: "sport",
+          description: "A bold sport sedan with powerful performance and refined styling.",
+          tags: ["Quattro", "V8", "Premium"]
+        },
+        {
+          id: 6,
+          name: "BMW X7",
+          price: 99200,
+          image: "https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=900&q=80",
+          category: "suv",
+          description: "Luxury SUV space with an elegant cabin and commanding road presence.",
+          tags: ["Luxury", "7 Seats", "Executive"]
+
+        }
+      ];
+
+      let activeSort = "featured";
+      let searchTerm = "";
+      let cart = JSON.parse(localStorage.getItem("elite-motors-cart")) || [];
+
+      const carsGrid = document.getElementById("carsGrid");
+      const searchInput = document.getElementById("searchInput");
+      const cartItems = document.getElementById("cartItems");
+      const cartTotal = document.getElementById("cartTotal");
+      const cartCount = document.getElementById("cartCount");
+      const sortButtons = document.querySelectorAll("#sortFilters .filter-pill");
+
+      function formatCurrency(value) {
+        return new Intl.NumberFormat("en-ZM", {
+          style: "currency",
+          currency: "ZMW",
+          maximumFractionDigits: 0
+        }).format(value);
+      }
+
+      function saveCart() {
+        localStorage.setItem("elite-motors-cart", JSON.stringify(cart));
+      }
+
+      function renderCars() {
+        const filtered = carsData.filter((car) => {
+          const searchValue = searchTerm.toLowerCase();
+          const matchesSearch =
+            car.name.toLowerCase().includes(searchValue) ||
+            car.description.toLowerCase().includes(searchValue) ||
+            car.tags.some((tag) => tag.toLowerCase().includes(searchValue));
+          return matchesSearch;
+        });
+
+        const sorted = [...filtered].sort((a, b) => {
+          if (activeSort === "price-asc") return a.price - b.price;
+          if (activeSort === "price-desc") return b.price - a.price;
+          if (activeSort === "discount-desc") return (b.discount || 0) - (a.discount || 0);
+          if (activeSort === "recently-discounted") return (b.recentlyDiscounted ? 1 : 0) - (a.recentlyDiscounted ? 1 : 0);
+          return 0;
+        });
+
+        if (!sorted.length) {
+          carsGrid.innerHTML = '<div class="note">No cars match your current search.</div>';
+          return;
+        }
+
+        carsGrid.innerHTML = sorted.map((car) => `
+          <article class="car-card">
+            <img src="${car.image}" alt="${car.name}" />
+            <div class="car-info">
+              <h3>${car.name}</h3>
+              <p>${car.description}</p>
+              <div class="chips">
+                ${car.tags.map((tag) => `<span>${tag}</span>`).join("")}
+              </div>
+              <div class="price-row">
+                <span class="price">${formatCurrency(car.price)}</span>
+                ${car.discount ? `<span style="color: var(--success); font-weight: 600;">Save ${car.discount}%</span>` : ""}
+                <button class="add-btn" data-id="${car.id}">Add to cart</button>
+              </div>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      function renderCart() {
+        if (!cart.length) {
+          cartItems.innerHTML = '<div class="cart-empty">Your cart is empty.</div>';
+          cartTotal.textContent = "$0";
+          cartCount.textContent = "0";
+          return;
+        }
+
+        const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        cartTotal.textContent = formatCurrency(total);
+        cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+        cartItems.innerHTML = cart.map((item) => `
+          <div class="cart-item">
+            <div>
+              <strong>${item.name}</strong><br />
+              <span>${formatCurrency(item.price)} × ${item.quantity}</span>
+            </div>
+            <button class="pill-btn" data-remove-id="${item.id}">Remove</button>
+          </div>
+        `).join("");
+      }
+
+      function addToCart(id) {
+        const car = carsData.find((item) => item.id === Number(id));
+        if (!car) return;
+
+        const existing = cart.find((item) => item.id === car.id);
+        if (existing) {
+          existing.quantity += 1;
+        } else {
+          cart.push({ ...car, quantity: 1 });
+        }
+
+        saveCart();
+        renderCart();
+      }
+
+      function removeFromCart(id) {
+        cart = cart.filter((item) => item.id !== Number(id));
+        saveCart();
+        renderCart();
+      }
+
+      searchInput.addEventListener("input", (event) => {
+        searchTerm = event.target.value;
+        renderCars();
+      });
+
+      sortButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          sortButtons.forEach((btn) => btn.classList.remove("active"));
+          button.classList.add("active");
+          activeSort = button.dataset.sort;
+          renderCars();
+        });
+      });
+
+      carsGrid.addEventListener("click", (event) => {
+        const button = event.target.closest(".add-btn");
+        if (button) addToCart(button.dataset.id);
+      });
+
+      cartItems.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-remove-id]");
+        if (button) removeFromCart(button.dataset.removeId);
+      });
+
+      document.getElementById("cartToggle").addEventListener("click", () => {
+        document.getElementById("inventory").scrollIntoView({ behavior: "smooth" });
+      });
+
+      renderCars();
+      renderCart();
+    </script>
+  </body>
+</html>
